@@ -28,6 +28,7 @@ RUN dotnet tool install --global dotnet-ef --version 10.0.*
 ENV PATH="${PATH}:/root/.dotnet/tools"
 RUN dotnet ef migrations bundle \
     --project src/SGT.Tesis.Infrastructure \
+    --context AppDbContext \
     --self-contained -r ${RID} \
     --output /app/efbundle --force
 
