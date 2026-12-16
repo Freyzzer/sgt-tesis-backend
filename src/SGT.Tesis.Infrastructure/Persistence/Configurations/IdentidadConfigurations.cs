@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SGT.Tesis.Domain.Identidad;
 
@@ -37,6 +37,23 @@ internal sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refre
 
         builder.HasIndex(t => t.TokenHash).IsUnique();
         builder.HasIndex(t => t.FamiliaId);
+        builder.HasIndex(t => t.UsuarioId);
+    }
+}
+
+internal sealed class PasswordResetTokenConfiguration : IEntityTypeConfiguration<PasswordResetToken>
+{
+    public void Configure(EntityTypeBuilder<PasswordResetToken> builder)
+    {
+        builder.ToTable("PasswordResetTokens");
+        builder.HasKey(t => t.Id);
+
+        builder.Property(t => t.TokenHash).IsRequired().HasMaxLength(PasswordResetToken.HashMaxLength);
+        builder.Property(t => t.ExpiraEn).IsRequired();
+
+        builder.HasOne<Usuario>().WithMany().HasForeignKey(t => t.UsuarioId).OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(t => t.TokenHash).IsUnique();
         builder.HasIndex(t => t.UsuarioId);
     }
 }
