@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SGT.Tesis.Domain.Entities.Academic;
 using SGT.Tesis.Domain.Entities.Audit;
 using SGT.Tesis.Domain.Entities.Documents;
@@ -41,22 +41,7 @@ public class SistemaPosgradosDbContext(DbContextOptions<SistemaPosgradosDbContex
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<ProyectoTutor>(entity =>
-        {
-            entity.HasKey(pt => new { pt.ProyectoTesisId, pt.DocenteId, pt.FechaAsignacion });
-        });
-
-        modelBuilder.Entity<SustentacionJurado>(entity =>
-        {
-            entity.HasKey(sj => new { sj.SustentacionId, sj.DocenteId });
-        });
-
-        modelBuilder.Entity<UsuarioRol>(entity =>
-        {
-            entity.HasKey(ur => new { ur.UsuarioId, ur.RolId });
-        });
-
-        // Solo configuraciones del esquema SistemaPosgrados.
+        // Solo configuraciones del esquema SistemaPosgrados (claves/columnas/FK según SQL adjunto).
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(SistemaPosgradosDbContext).Assembly,
             type => type.Namespace is not null && type.Namespace.Contains(".Configurations.Legacy", StringComparison.Ordinal));
