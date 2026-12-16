@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SGT.Tesis.Application.Common.Exceptions;
@@ -16,7 +16,7 @@ public sealed class DocumentosOptions
 
     public long MaxBytes { get; set; } = 20L * 1024 * 1024;
 
-    /// <summary>Categorías obligatorias por etapa (clave: nombre de la etapa). Por defecto (appsettings.json): la propuesta en «Propuesta» y la pasantía en «Pasantía».</summary>
+    /// <summary>Categorías obligatorias por etapa (clave: nombre de la etapa). Por defecto (appsettings.json): la propuesta en "Propuesta" y la pasantía en "Pasantía".</summary>
     public Dictionary<string, string[]> Requisitos { get; set; } = [];
 }
 
@@ -39,9 +39,48 @@ internal sealed class DocumentosOptionsValidator : IValidateOptions<DocumentosOp
             errors.Add("Documentos:MaxBytes debe estar entre 1 KB y 100 MB.");
         }
 
-        foreach (var etapa in options.Requisitos.Keys.Where(k => !Enum.TryParse<EtapaTipo>(k, out _)))
+        foreach (var (etapa, categorias) in options.Requisitos)
         {
-            errors.Add($"Documentos:Requisitos:{etapa} no es una etapa válida ({string.Join(", ", Enum.GetNames<EtapaTipo>())}).");
+            if (!Enum.TryParse<EtapaTipo>(etapa, out _))
+            {
+                errors.Add($"Documentos:Requisitos:{etapa} no es una etapa válida ({string.Join(", ", Enum.GetNames<EtapaTipo>())}).");
+                continue;
+            }
+
+            var clavesVistas = new HashSet<string>(StringComparer.Ordinal);
+
+            for (var i = 0; i < categorias.Length; i++)
+            {
+                var categoria = categorias[i];
+
+                if (string.IsNullOrWhiteSpace(categoria))
+                {
+                    // Entrada vacía permitida solo como "anulador" explícito cuando es la única.
+                    // Si aparece junto a otras, es una configuración ambigua.
+                    if (categorias.Length > 1)
+                    {
+                        errors.Add($"Documentos:Requisitos:{etapa}[{i}] está vacío. Elimine la entrada o deje solo una entrada vacía para anular el requisito.");
+                    }
+
+                    continue;
+                }
+
+                string clave;
+                try
+                {
+                    clave = Documento.ClaveDeCategoria(categoria);
+                }
+                catch
+                {
+                    errors.Add($"Documentos:Requisitos:{etapa}[{i}] no es un nombre de categoría válido.");
+                    continue;
+                }
+
+                if (!clavesVistas.Add(clave))
+                {
+                    errors.Add($"Documentos:Requisitos:{etapa} contiene la categoría duplicada '{categoria}'.");
+                }
+            }
         }
 
         return errors.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(errors);

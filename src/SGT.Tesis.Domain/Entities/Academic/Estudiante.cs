@@ -3,48 +3,16 @@ using SGT.Tesis.Domain.Entities.Security;
 
 namespace SGT.Tesis.Domain.Entities.Academic;
 
-/// <summary>
-/// Represents a student domain entity within the academic system.
-/// </summary>
-public class Estudiante : BaseEntity
+/// <summary>Estudiante (tabla dbo.Estudiantes). PK = FK a Usuarios.</summary>
+public class Estudiante : BaseEntity<int>
 {
-    /// <summary>
-    /// Gets or sets the unique student identification code.
-    /// </summary>
-    public string CodigoEstudiantil { get; set; } = string.Empty;
+    public int CohorteId { get; set; }
+    public Cohorte Cohorte { get; set; } = null!;
 
-    /// <summary>
-    /// Gets or sets the current academic status of the student.
-    /// </summary>
-    public string? EstadoAcademico { get; set; }
+    public DateTime FechaAdmision { get; set; }
+    public DateTime? FechaEgreso { get; set; }
+    public decimal? PromedioAcumulado { get; set; }
+    public int CreditosAprobados { get; set; }
 
-    /// <summary>
-    /// Gets or sets the foreign key for the associated user account.
-    /// </summary>
-    public int UsuarioId { get; set; }
-
-    /// <summary>
-    /// Gets or sets the navigation property for the associated user account.
-    /// </summary>
     public Usuario Usuario { get; set; } = null!;
-
-    /// <summary>
-    /// Gets or sets the foreign key for the associated academic program.
-    /// </summary>
-    public int ProgramaId { get; set; }
-
-    /// <summary>
-    /// Gets or sets the navigation property for the associated academic program.
-    /// </summary>
-    public Programa Programa { get; set; } = null!;
-
-    /// <summary>
-    /// Gets or sets the optional foreign key for the associated cohort.
-    /// </summary>
-    public int? CohorteId { get; set; }
-
-    /// <summary>
-    /// Gets or sets the navigation property for the associated cohort.
-    /// </summary>
-    public Cohorte? Cohorte { get; set; }
 }

@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SGT.Tesis.Application.Common.Abstractions;
 using SGT.Tesis.Application.Common.Exceptions;
@@ -38,7 +38,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        // Solo configuraciones del modelo activo. Las configuraciones "Legacy" (esquema SistemaPosgrados)
+        // se aplican en SistemaPosgradosDbContext para evitar contaminar este contexto.
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(AppDbContext).Assembly,
+            type => type.Namespace is not null
+                && type.Namespace.StartsWith("SGT.Tesis.Infrastructure.Persistence.Configurations", StringComparison.Ordinal)
+                && !type.Namespace.Contains(".Legacy", StringComparison.Ordinal));
 
         foreach (var entity in modelBuilder.Model.GetEntityTypes()
                      .Where(e => typeof(BaseEntity).IsAssignableFrom(e.ClrType)))

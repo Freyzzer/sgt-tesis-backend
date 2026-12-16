@@ -42,6 +42,11 @@ public sealed class AsignarEvaluadorHandler(
         var encontrada = await tesis.ObtenerPorIdAsync(command.TesisId, cancellationToken)
             ?? throw new NoEncontradoException("La tesis no existe.");
 
+        if (encontrada.Estado != EstadoTesis.EnCurso)
+        {
+            throw new TransicionInvalidaException("La tesis ya no está en curso.");
+        }
+
         var etapa = encontrada.ObtenerEtapa((EtapaTipo)command.Etapa);
 
         if (!etapa.EstaAbierta)

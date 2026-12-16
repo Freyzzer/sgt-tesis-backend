@@ -32,8 +32,8 @@ public sealed class Etapa : BaseEntity
     /// <summary>Contador de cambios de estado; se usa como token de concurrencia optimista.</summary>
     public int Revision { get; private set; }
 
-    /// <summary>Una etapa está abierta mientras no haya sido aprobada ni rechazada (un rechazo reintentable se reabre al reenviar).</summary>
-    public bool EstaAbierta => Estado is EstadoEtapa.Pendiente or EstadoEtapa.EnRevision or EstadoEtapa.Observado;
+        /// <summary>Una etapa está abierta mientras no haya sido aprobada ni cerrada por rechazo definitivo. Un rechazo reintentable deja la tesis en curso y la etapa puede volver a trabajo del estudiante.</summary>
+    public bool EstaAbierta => Estado is EstadoEtapa.Pendiente or EstadoEtapa.EnRevision or EstadoEtapa.Observado or EstadoEtapa.Rechazado;
 
     /// <summary>
     /// Se pueden cargar documentos mientras la etapa está Pendiente u Observada, o Rechazada. En este último caso solo si la
@@ -75,6 +75,7 @@ public sealed class Etapa : BaseEntity
 
         Estado = EstadoEtapa.Observado;
         FechaCierre = null;
+        EnRevisionDesde = null;
         Revision++;
     }
 

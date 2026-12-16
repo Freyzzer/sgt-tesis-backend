@@ -1,4 +1,4 @@
-using FluentValidation;
+﻿using FluentValidation;
 using Microsoft.Extensions.Logging;
 using SGT.Tesis.Application.Auditoria;
 using SGT.Tesis.Application.Common.Abstractions;
@@ -83,7 +83,7 @@ public sealed class EmitirVeredictoHandler(
 
 public sealed record ListarVeredictosQuery(Guid TesisId, int Etapa, bool SoloVigentes = false);
 
-public sealed class ListarVeredictosHandler(ITesisRepository tesis, IVeredictoRepository veredictos, ICurrentUser actual)
+public sealed class ListarVeredictosHandler(ITesisRepository tesis, IVeredictoRepository veredictos, IAsignacionRepository asignaciones, ICurrentUser actual)
     : IQueryHandler<ListarVeredictosQuery, IReadOnlyList<VeredictoDto>>
 {
     public async Task<IReadOnlyList<VeredictoDto>> HandleAsync(ListarVeredictosQuery query, CancellationToken cancellationToken)
@@ -98,6 +98,8 @@ public sealed class ListarVeredictosHandler(ITesisRepository tesis, IVeredictoRe
 
         var encontrada = await tesis.ObtenerPorIdAsync(query.TesisId, cancellationToken)
             ?? throw new NoEncontradoException("La tesis no existe.");
+
+        await AutorizacionTesis.ExigirVisibleAsync(encontrada, actual, asignaciones, cancellationToken);
 
         var etapa = encontrada.ObtenerEtapa((EtapaTipo)query.Etapa);
         IEnumerable<Veredicto> lista = await veredictos.ListarPorEtapaAsync(etapa.Id, cancellationToken);

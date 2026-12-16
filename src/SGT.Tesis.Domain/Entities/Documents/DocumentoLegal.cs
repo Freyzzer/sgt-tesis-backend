@@ -1,45 +1,19 @@
 using SGT.Tesis.Domain.Common;
+using SGT.Tesis.Domain.Entities.Security;
 
 namespace SGT.Tesis.Domain.Entities.Documents;
 
-/// <summary>
-/// Represents a legal document template or policy requiring user acceptance (e.g., terms of service, privacy policy).
-/// </summary>
-public class DocumentoLegal : BaseEntity
+/// <summary>Documento legal (tabla dbo.DocumentosLegales).</summary>
+public class DocumentoLegal : BaseEntity<int>
 {
-    /// <summary>
-    /// Gets or sets the title of the legal document.
-    /// </summary>
-    public string Titulo { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Gets or sets the category or type of legal document.
-    /// </summary>
-    public string Tipo { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Gets or sets the full body content or text of the legal document.
-    /// </summary>
-    public string Contenido { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Gets or sets the version string of the legal document (e.g., "1.0.0").
-    /// </summary>
+    public string TipoDocumento { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
+    public string Titulo { get; set; } = string.Empty;
+    public string ContenidoReferencia { get; set; } = string.Empty;
+    public bool EsActivo { get; set; }
+    public DateOnly FechaVigencia { get; set; }
+    public DateTime FechaCreacion { get; set; }
 
-    /// <summary>
-    /// Gets or sets the UTC timestamp when this legal document version was published.
-    /// </summary>
-    public DateTime FechaPublicacion { get; set; } = DateTime.UtcNow;
-
-    /// <summary>
-    /// Gets or sets a value indicating whether user acceptance of this document is mandatory.
-    /// </summary>
-    public bool EsObligatorio { get; set; } = true;
-
-    // Navigation properties
-    /// <summary>
-    /// Gets or sets the collection of user consents registered for this legal document.
-    /// </summary>
-    public ICollection<ConsentimientoUsuario> Consentimientos { get; set; } = new List<ConsentimientoUsuario>();
+    public int CreadoPor { get; set; }
+    public Usuario CreadoPorUsuario { get; set; } = null!;
 }
